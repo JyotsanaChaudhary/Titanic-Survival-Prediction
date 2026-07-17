@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Titanic Survival Prediction</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+
+<body>
+
+<nav>
+
+    <div class="logo">
+
+        <i class="fa-solid fa-anchor"></i>
+
+        Titanic AI
+
+    </div>
+
+</nav>
+
+<section class="hero">
+
+    <div class="left">
+
+        <h1>
+
+            Titanic Survival Prediction
+
+        </h1>
+
+        <p>
+
+            Predict whether a passenger is likely to survive using a Machine Learning model.
+
+        </p>
+
+        <div class="form-card">
+
+            <h2>
+
+                Passenger Details
+
+            </h2>
+
+            <form action="/predict" method="POST">
+
+                <div class="input-box">
+
+                    <label>
+
+                        Age
+
+                    </label>
+
+                    <input
+                        type="number"
+                        name="Age"
+                        min="0"
+                        max="100"
+                        placeholder="Enter Age"
+                        required>
+                </div>
+
+                <div class="input-box">
+
+                    <label>
+
+                        Gender
+
+                    </label>
+
+                    <select name="Sex">
+
+                        <option value="1">
+
+                            Male
+
+                        </option>
+
+                        <option value="0">
+
+                            Female
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>
+
+                        Passenger Class
+
+                    </label>
+
+                    <select name="Pclass">
+
+                        <option value="1">
+
+                            First Class
+
+                        </option>
+
+                        <option value="2">
+
+                            Second Class
+
+                        </option>
+
+                        <option value="3">
+
+                            Third Class
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="input-box">
+
+                    <label>
+
+                        Fare
+
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="Fare"
+                        placeholder="Enter Fare"
+                        required>
+                </div>
+                <div class="input-box">
+
+    <label>
+
+        Siblings / Spouse (SibSp)
+
+    </label>
+
+    <input
+    type="number"
+    name="SibSp"
+    min="0"
+    max="10"
+    placeholder="Enter SibSp"
+    required>
+</div>
+
+<div class="input-box">
+
+    <label>
+
+        Parents / Children (Parch)
+
+    </label>
+
+    <input
+    type="number"
+    name="Parch"
+    min="0"
+    max="10"
+    placeholder="Enter Parch"
+    required>
+
+</div>
+
+                <div class="input-box">
+
+                    <label>
+
+                        Embarked
+
+                    </label>
+
+                    <select name="Embarked">
+
+                        <option value="0">
+
+                            Cherbourg
+
+                        </option>
+
+                        <option value="1">
+
+                            Queenstown
+
+                        </option>
+
+                        <option value="2">
+
+                            Southampton
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button type="submit" id="predictBtn">
+
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+
+                    <span id="btnText">Predict Survival</span>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+   <div class="right">
+
+        <div class="live-result-card
+{% if prediction %}
+    {% if 'NOT' in prediction %}
+        danger-card
+    {% else %}
+        success-card
+    {% endif %}
+{% endif %}">
+
+        <div class="live-header">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            <h2>Prediction Result</h2>
+
+        </div>
+
+        {% if prediction %}
+
+        <div class="result-icon">
+
+            {% if "NOT" in prediction %}
+
+            <i class="fa-solid fa-circle-xmark danger"></i>
+
+            {% else %}
+
+            <i class="fa-solid fa-circle-check success"></i>
+
+            {% endif %}
+
+        </div>
+
+        <h3>{{ prediction }}</h3>
+
+        <p class="confidence-text">
+
+            Model Confidence
+
+        </p>
+
+        <div class="progress">
+
+            <div class="progress-bar"
+
+                style="width: {{ confidence }}%;">
+
+                {{ confidence }}%
+
+            </div>
+
+        </div>
+
+        <div class="summary">
+
+    <h4>Passenger Summary</h4>
+
+    <div><span>Age</span><span>{{ age }} Years</span></div>
+
+    <div><span>Gender</span><span>{{ gender }}</span></div>
+
+    <div><span>Class</span><span>{{ passenger_class }}</span></div>
+
+    <div><span>Fare</span><span>${{ fare }}</span></div>
+
+    <div><span>Embarked</span><span>{{ embarked_port }}</span></div>
+
+</div>
+
+        {% else %}
+
+        <div class="waiting-box">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <h3>AI Ready</h3>
+
+            <p>
+
+                Fill passenger details and click
+
+                <b>Predict Survival</b>
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</section>
+
+
+
+
+
+<!-- ================= DATASET VISUALIZATION ================= -->
+
+<section class="charts">
+
+    <h2>
+
+        Dataset Insights
+
+    </h2>
+
+    <p>
+
+        Explore the Titanic dataset through visual analysis.
+
+    </p>
+
+    <div class="chart-container">
+
+        <div class="chart-card">
+
+            <h3>
+
+                Survival Distribution
+
+            </h3>
+
+            <canvas id="pieChart"></canvas>
+
+             <p class="chart-info">
+        Displays the overall survival distribution of passengers aboard the Titanic.
+    </p>
+
+
+        </div>
+
+        <div class="chart-card">
+
+            <h3>
+
+                Survival by Passenger Class
+
+            </h3>
+
+            <canvas id="barChart"></canvas>
+             <p class="chart-info">
+        Illustrates how passenger class influenced survival chances
+    </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <p>
+
+        Titanic Survival Prediction • Flask • Scikit-learn • Chart.js
+
+    </p>
+
+</footer>
+
+
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+window.chartData = {
+    survived: {{ survived }},
+    notSurvived: {{ not_survived }},
+    classSurvival: {{ class_survival | tojson }}
+};
+</script>
+
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
